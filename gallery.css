@@ -1,0 +1,113 @@
+/* ===== settings (change here) ===== */
+:root{
+  --rh:var(--rowh);  /* row height in the list = same as the function bar of the editor (see style.css) */
+  --lw:1px;         /* weight of the divider lines (0 = none) */
+  --lc:#d3d3d3;     /* color of the divider lines */
+  --sh:26px;        /* height of the small hover screenshot */
+  --lab:var(--txt);
+  --pw:500px;       /* width of the big preview on hover */
+  --po:.6;          /* opacity of the big preview while hovering a row */
+  --tw:600px;       /* width of the screenshot shown when hovering a tick of the timeline */
+  --pf:.9;          /* opacity of the screenshot once a row is selected */   /* color of the column labels (n, d, u ...) */
+  --dim:1;         /* opacity of the non-hovered rows while hovering a row */
+}
+/* gallery.css: only what differs from style.css (loaded first). Buttons come from style.css and behave exactly like on index.html. */
+body{font-weight:300;text-transform:none;padding-top:var(--hdr)}   /* room for the fixed header */
+header{z-index:70;background:var(--bgc)}   /* thin: light weight; size, colors, grid and header come from style.css */
+a.btn{display:inline-block;text-decoration:none;width:fit-content;height:fit-content}
+.filters{display:grid;grid-template-columns:var(--cols);column-gap:var(--colgap);align-items:center;padding:0 var(--pad) 18px}
+.filters .grp{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.filters .grp:nth-child(1){grid-column:1 / 3}      /* onboarding: n, d */
+.filters .grp:nth-child(2){grid-column:3 / 6}      /* font: u, c, cm */
+.filters .grp:nth-child(3){grid-column:6 / 9}      /* color: co, tl, t */
+.filters .grp:nth-child(4){grid-column:9}          /* most used: screenshot column */
+.filters .lab{opacity:.5;margin-right:.3rem}
+.filters input[type=color]{width:38px;height:26px;border:none;background:none;padding:0;cursor:pointer}
+
+/* list: one single line per website, 9 columns */
+#list{margin:0 var(--pad);border-bottom:var(--lw) solid var(--lc);position:relative;z-index:1}   /* lines stop 20 px before the window edge */
+/* big preview: hovering a row shows its screenshot centered on the page, behind the list */
+#peek{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;width:var(--pw);max-width:90vw;max-height:90vh;object-fit:contain;
+  opacity:0;pointer-events:none;transition:opacity .2s cubic-bezier(.28,.11,.32,1)}
+#peek.on{opacity:var(--po)}
+.row{display:grid;grid-template-columns:var(--cols);column-gap:var(--colgap);align-items:center;
+  min-height:var(--rh);padding:0;border-top:var(--lw) solid var(--lc);white-space:normal;cursor:pointer}
+.row > *{min-width:0;overflow-wrap:anywhere}   /* text that does not fit its column wraps */
+.row.head{cursor:default;color:var(--lab);-webkit-text-stroke:0;border-top:0}   /* no line above the labels */
+.row img{height:var(--sh);margin:calc((var(--rh) - var(--sh)) / 2) 0;width:auto;justify-self:start;display:block;opacity:0;transition:opacity .2s cubic-bezier(.28,.11,.32,1)}
+.row{transition:color .2s cubic-bezier(.28,.11,.32,1),opacity .2s cubic-bezier(.28,.11,.32,1)}   /* same hover timing as the buttons of the editor */
+#list:hover .row:not(.head):not(:hover){opacity:var(--dim)}   /* while hovering the list, all other rows fade */
+.row:not(.head):hover{opacity:1;color:var(--txthover)}
+.row:not(.head):hover img{opacity:1}
+.msg{padding:1rem 0}
+
+/* selected website: the screenshot stays where it is (centered, same size) and goes to 90 %; the function bar of the editor is shown with
+   every function open, what was changed in this screenshot is at 80 % (like a clicked function); labels + data row sit 20 px above the bottom edge */
+#full{position:fixed;inset:0;z-index:50;pointer-events:none}
+#full > *{pointer-events:auto}
+#peek.full{opacity:var(--pf)}
+body.infull #list, body.infull #filters, body.infull header > span:not(.c){visibility:hidden}
+body.infull header{pointer-events:none;background:transparent}   /* the close / Analyse buttons of the single view lie under the header otherwise */
+#fan{position:absolute;left:var(--edge);top:var(--edge)}   /* where redo sits in the editor */
+#fclose{position:absolute;right:var(--edge);top:var(--edge)}
+#fbar{display:none;position:fixed;z-index:60;top:var(--hh);left:0;right:0;padding:0 var(--pad);grid-template-columns:var(--cols);column-gap:var(--colgap);align-items:start;pointer-events:none}
+#fbar .fcol{min-width:0}
+#fbar .fcol div{min-height:var(--rowh);line-height:var(--lead);overflow-wrap:anywhere}
+#fbar .fcol .hd{margin-top:.2em}
+#fbar .on{color:var(--txthover)}
+#fbottom{display:none;position:fixed;z-index:60;left:var(--pad);right:var(--pad);bottom:20px}
+body.infull #fbar,body.bookmode #fbar,body.analyse #fbar{display:grid}
+body.infull #fbottom,body.bookmode #fbottom,body.analyse #fbottom{display:block}
+/* flip-through: the same info as in the single view, white with blend mode difference so it reads on the pictures and on the white page */
+body.bookmode #fbar,body.bookmode #fbottom{mix-blend-mode:difference;pointer-events:none}
+body.bookmode #fbar div,body.bookmode #fbottom .row{color:rgba(255,255,255,.2)}
+body.bookmode #fbar .on,body.bookmode #fbottom .row:not(.head){color:rgba(255,255,255,.8)}
+#fbottom .row{cursor:default}
+#fbottom .row:not(.head){color:var(--txthover)}
+
+/* analysis: all screenshots at 10 % in the background (9 columns, at most one column wide and 90 px high), the function bar is the filter:
+   screenshots that used the selected function go to 80 %, hovering one shows its changes, below the bar runs a timeline of those screenshots */
+#an,#tl,#anclose{display:none}
+body.analyse #list, body.analyse #filters{display:none}
+body.analyse header > span:not(.c){visibility:hidden}
+body.analyse #an{display:grid;grid-template-columns:var(--cols);column-gap:var(--colgap);row-gap:var(--colgap);align-items:start;
+  padding:calc(var(--gap3) + var(--rowh) * 4) var(--pad) 40px;position:relative;z-index:1}
+#an img{max-width:100%;max-height:90px;width:auto;height:auto;object-fit:contain;display:block;opacity:.1;justify-self:start;
+  transition:opacity .3s cubic-bezier(.28,.11,.32,1)}
+#an img.hit,#an img:hover{opacity:.8}
+body.analyse #anclose{display:block;position:fixed;right:var(--edge);top:var(--edge);z-index:80}
+#fbar .fhead{pointer-events:auto;cursor:pointer;width:fit-content;max-width:100%}
+#fbar .fhead:hover{color:var(--txthover)}
+body.analyse #tl:not([hidden]){display:block;position:fixed;z-index:60;left:var(--pad);right:var(--pad);top:calc(var(--hh) + var(--rowh) * 1.4);height:12px;pointer-events:none}
+#tl .line{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--txthover)}
+#tl .tick{position:absolute;top:0;width:1px;height:12px;background:var(--txthover);pointer-events:auto;cursor:pointer}
+#tl .tick::before{content:'';position:absolute;left:-5px;right:-5px;top:-6px;bottom:-6px}   /* bigger hover area for the thin line */
+/* hovering a tick: its screenshot big, centered and on top of the others */
+#tpeek{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;width:var(--tw);max-width:90vw;max-height:85vh;object-fit:contain;pointer-events:none}
+body.analyse #tpeek.on{display:block}
+
+/* flip-through mode: endless 3D ring (like a rolodex / cylinder of sheets).
+   all sheets hang on one horizontal axis (x) in the middle of the screen. the current sheet hangs down, readable; turning the page swings it
+   backwards over the axis, so the turned sheets run round the axis and together make a cylinder. the whole object is tilted slightly on the x-axis.
+   the sheets that come next (lower front quarter) are faded out, so only the current sheet lies in front. */
+body.bookmode{overflow:hidden}
+body.bookmode #list{display:none}
+#book{display:none;justify-content:center;align-items:center;height:calc(100vh - 210px)}
+body.bookmode #book{display:flex;position:fixed;inset:0;height:auto;overflow:visible;z-index:1;justify-content:center;align-items:center}   /* the box covers the whole page, the cylinder sits centered in it */
+body.bookmode header{background:transparent}   /* the header does not cut the cylinder */
+:root{--tiltx:14deg;--roty:-35deg}   /* rotation of the whole object: on the x-axis (0 = frontal), on the y-axis (negative = turned to the left, 0 = frontal) */
+.cyl3d{will-change:transform;perspective:2600px;perspective-origin:50% 50%}
+.obj{transform-style:preserve-3d;transform:rotateX(var(--tiltx)) rotateY(var(--roty))}
+.ring{--ph:min(calc(100vh * .36), calc(85vw / var(--ar, 1.78)), calc(1400px / var(--ar, 1.78)));
+  position:relative;width:calc(var(--ph) * var(--ar, 1.78));height:calc(var(--ph) * 2);transform-style:preserve-3d;cursor:grab;user-select:none}
+#book{touch-action:none}
+#book.center,#book.center .ring{cursor:move}
+#book.dragging .ring{cursor:grabbing}
+.ring .leaf{position:absolute;left:0;top:0;width:100%;height:50%;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.ring .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:var(--o, 1)}
+.ring .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ring .face::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,var(--s, 0))}   /* darker the more the sheet stands edge-on */
+.ring .face.front{transform:rotateX(180deg);background:#000}
+.ring .face.back{background:#efeee8}
+.ring .face.back img{opacity:.88;transform:rotate(180deg)}   /* the reverse side of the print: upside down, not mirrored */
+.msg-book{color:inherit}

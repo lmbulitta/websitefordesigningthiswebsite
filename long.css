@@ -1,0 +1,8 @@
+/* page "long": no real page scroll, the scroll input drives an endless line (see long.js) */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:none}
+
+#line{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;
+  translate:var(--sx,0px) var(--sy,0px)}          /* the shake moves the canvas ... */
+
+header{translate:var(--sx,0px) var(--sy,0px)}      /* ... and the header, so the whole screen wobbles */

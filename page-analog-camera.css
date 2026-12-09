@@ -1,0 +1,13 @@
+/* page-analog-camera.css: a completely white page with white text. Holding the mouse button darkens the page (see the .js file). */
+:root{--bgv:255;--inkv:255}                               /* 255 = white, 0 = black; set by page-analog-camera.js */
+html,body{min-height:100%;background:rgb(var(--bgv) var(--bgv) var(--bgv))}
+body{
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:90px 5vw;
+  color:rgb(var(--inkv) var(--inkv) var(--inkv));-webkit-text-fill-color:rgb(var(--inkv) var(--inkv) var(--inkv));
+  -webkit-text-stroke:0;text-shadow:none;text-transform:none;letter-spacing:0;font-weight:400;
+  user-select:none;-webkit-user-select:none;
+}
+#back{position:fixed;top:18px;left:27px;z-index:2;font-size:1.5rem;line-height:1.3;text-decoration:none;
+  color:rgb(var(--inkv) var(--inkv) var(--inkv));-webkit-text-fill-color:rgb(var(--inkv) var(--inkv) var(--inkv))}
+main{width:min(1200px,88vw)}
+#text{font-size:48px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;margin:0}

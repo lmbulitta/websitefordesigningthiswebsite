@@ -1,0 +1,20 @@
+/* shared by all sub pages: header + "Go back to editor" button, same placement as in the editor */
+header{position:fixed;top:0;left:0;right:0;height:0;z-index:5;pointer-events:none}
+
+/* "this is an editing tool / to edit this stuff" (like .edhead) */
+header .c{
+  position:fixed;top:18px;left:0;right:0;text-align:center;opacity:.25;
+  font-size:min(1.125rem,calc(var(--p) * .435));line-height:1.3;letter-spacing:0;
+  -webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none;
+}
+
+/* "Go back to editor" (like #redo) */
+header .btn{
+  position:fixed;top:var(--hh);left:27px;z-index:5;pointer-events:auto;
+  height:calc(var(--p) - 6px);margin:3px 0;display:flex;align-items:center;
+  font-size:min(1.125rem,calc(var(--p) * .4125));line-height:1.1;letter-spacing:0;
+  -webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none;
+}
+header .btn:hover,header .btn:active{
+  -webkit-text-stroke:var(--btnstroke-hover) currentColor;-webkit-text-fill-color:currentColor;
+}

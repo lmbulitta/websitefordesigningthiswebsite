@@ -1,0 +1,55 @@
+/* page "a website" */
+
+/* grey background for the whole page (overrides --bgc from style.css) */
+:root{--bgc:#000000}
+
+/* first screen, the gallery starts below it */
+.intro{height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12vw}
+.intro p{max-width:26em}
+
+/* gallery: endless, scrolls sideways (JS repeats the slides).
+   Every slide is two window widths long. Its link (.t) stays centred while the image (.pic) travels across behind it,
+   from the right window edge to the left. As soon as the image reaches the left window edge, the link goes along with it.
+   Then the next link comes in, followed by the next image. */
+.gallery{
+  display:flex;flex-wrap:nowrap;width:100%;height:100vh;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  background:var(--bgc);scrollbar-width:none;   /* real background (not transparent), otherwise the difference effect has nothing grey to blend with */
+}
+.gallery::-webkit-scrollbar{display:none}
+.item{
+  position:relative;flex:0 0 200vw;height:100%;display:block;
+  color:#fff;text-decoration:none;background:var(--bgc);
+}
+
+/* the image starts right behind the window's right edge and has room around it (smaller than the window) */
+.pic{
+  position:absolute;left:100vw;top:50%;transform:translateY(-50%);
+  display:block;width:auto;height:auto;max-width:56vw;max-height:66vh;
+}
+
+/* the zone in which the link may stick: the whole slide (two window widths) */
+.label{
+  display:flex;align-items:center;width:100%;height:100%;pointer-events:none;
+}
+
+/* number + link: one window wide, content centred in the middle of the website. It stays in place while the image runs
+   behind it; once the image reaches the window's left edge, the link leaves together with it.
+   Number: much bigger, centred on the link's line height. Always thin, never gets bolder.
+   mix-blend-mode sits on the sticky element itself, so the text blends (difference) with the image behind it. */
+.label .t{
+  position:sticky;left:0;z-index:2;flex:none;
+  display:flex;align-items:center;justify-content:center;gap:3vw;width:100vw;white-space:nowrap;
+  font-family:"Fraunces","Didot","Hoefler Text","Bodoni 72",Garamond,"Times New Roman",serif;
+  font-weight:100;text-transform:uppercase;letter-spacing:0;line-height:1;
+  color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:0;text-shadow:none;
+  mix-blend-mode:difference;
+}
+.label .n{font-size:10vw;line-height:1;font-variant-numeric:lining-nums}
+.label .u{font-size:5vw;line-height:1}
+/* extra info (class "meta", because "info" is already used by style.css): right below the link line, centred on the same axis; takes no space, so the link keeps its position */
+.label .meta{
+  position:absolute;left:0;right:0;top:calc(50% + 2.3vw);
+  text-align:center;text-transform:none;font-size:1.3vw;line-height:1.35;
+}
+.item:focus-visible{outline:2px solid currentColor;outline-offset:-4px}

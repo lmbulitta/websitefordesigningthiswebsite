@@ -1,0 +1,290 @@
+/* =====================================================================
+   SETTINGS: change the look of ALL pages here
+   ===================================================================== */
+@font-face{font-family:"Martian Mono";src:url("MartianMono-VariableFont_wdth_wght.ttf") format("truetype");
+  font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}
+:root{
+  /* font */
+  --base:.8rem;         /* STANDARD FONT SIZE of all text (about 12.8 px) */
+  --lead:1;          /* line height */
+  /* 9 column grid, shared by every page (editor, gallery ...) */
+  --cols:repeat(9,1fr);   /* 9 columns, all the same width */
+  --colgap:20px;        /* gap between the columns */
+  --pad:20px;           /* distance of the columns to the window edge */
+  /* header */
+  --edge:20px;          /* distance of redo / gallery to the window edge */
+  --hdr:64px;           /* header height */
+  --gap3:calc(3 * var(--lead) * var(--base));   /* space between header and function bar = 3 lines */
+  --rowh:calc(var(--base) * 1);              /* row height of the function bar and its options */
+  --capo:1;             /* extra opacity factor of the centered sentence in the header */
+  /* colors of buttons */
+  --hoverop:80%;           /* opacity on hover (at rest everything has 20 %: --fa below) */
+  --txthover:color-mix(in srgb,var(--fc) var(--hoverop),transparent);
+  --pressed:#b4b4b4;          /* gallery button while pressed */
+}
+
+:root{
+  --font:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace; --stroke:0px; --tfill:currentColor; --morph:none; --ls:0em;
+  --fs:1; --sp:1; --fwt:400; --fc:#000000; --fa:.2; --bgc:#ffffff; --bga:1;
+  --btn:#dddddd; --btna:0; --btnr:0px; --bdc:transparent; --bsz:1;
+  --hov:#ff000000; --mv:0px; --spd:1; --cs:18px; --cc:#000000; --imgw:240px; --glow:none;
+  --hh:calc(var(--hdr) + var(--gap3)); --sb:78px; --st:calc(var(--hh) + var(--rowh) * 1.6);
+  --txt:color-mix(in srgb,var(--fc) calc(var(--fa) * 100%),transparent);
+}
+*{box-sizing:border-box;margin:0;scrollbar-width:none;-ms-overflow-style:none}   /* no scrollbars anywhere (scrolling still works) */
+*::-webkit-scrollbar,*::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track{display:none;width:0;height:0;background:transparent}
+html{min-height:100%;overflow-x:hidden}
+body{
+  min-height:100vh;font-family:var(--font);letter-spacing:var(--ls);color:var(--txt);
+  -webkit-text-stroke:var(--stroke) currentColor;-webkit-text-fill-color:var(--tfill);
+  background:color-mix(in srgb,var(--bgc) calc(var(--bga) * 100%),transparent);
+  font-size:calc(var(--base) * var(--fs));line-height:calc(var(--lead) * var(--sp));text-shadow:var(--glow);
+  transition:background calc(.3s * var(--spd));
+}
+body.f-bganim{
+  background:linear-gradient(120deg,var(--bgc),color-mix(in srgb,var(--bgc) 50%,#ff7ac8),color-mix(in srgb,var(--bgc) 50%,#6fd0ff),var(--bgc));
+  background-size:300% 300%;animation:bg calc(8s * var(--spd)) ease infinite;
+}
+@keyframes bg{50%{background-position:100% 50%}}
+body.hascursor,body.hascursor *{cursor:none!important}
+[hidden]{display:none!important}
+p{margin:0}
+a,a:link,a:visited,a:hover,a:focus,a:active,.kw{text-decoration:none!important}   /* no link is ever underlined */
+html.inv{filter:invert(1)}
+#bgfx,#trail{position:fixed;inset:0;pointer-events:none}
+#bgfx{z-index:-1}
+#trail{z-index:90}
+#letters{position:fixed;inset:0;z-index:3;pointer-events:none;filter:var(--morph)}
+#letters span{position:absolute;white-space:pre}
+
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.page.reloading{opacity:0!important}
+#editor{position:relative}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#editor.intro{animation:fadein 1s ease-in both}   /* the editor fades in when the website opens */
+
+/* onboarding question: typed (typewriter) in the row of the function bar, "yes" and "no" in the rows below, one column indented.
+   the function bar is hidden meanwhile and fades in after the answer */
+.ask{position:fixed;top:var(--hh);left:0;right:0;padding:0 var(--pad);z-index:4;display:grid;grid-template-columns:var(--cols);column-gap:var(--colgap);
+  font-size:var(--base);line-height:var(--lead);letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none;transition:opacity .6s ease,top .5s ease}
+.ask.out{opacity:0;pointer-events:none}
+.ask-q{grid-column:1 / -1;min-height:var(--rowh);margin:0}
+.ask .btn{grid-column:2;justify-self:start;min-height:var(--rowh);height:auto;margin:0 0 0 -.3em;font-size:1em;line-height:var(--lead);animation:fadein .6s ease-out both}
+.panel{transition:opacity .6s ease}
+body.asking .panel{opacity:0;pointer-events:none}   /* hidden while the question is shown */
+.ask-q{color:var(--txthover)}   /* only the question is at 80 %; yes / no and everything else stay at 20 % */
+
+/* buttons: plain text by default */
+.btn{
+  font:inherit;font-size:calc(1em * var(--bsz));line-height:inherit;color:inherit;letter-spacing:inherit;
+  -webkit-text-stroke:inherit;text-shadow:inherit;
+  background:color-mix(in srgb,var(--btn) calc(var(--btna) * 100%),transparent);
+  border:1px solid var(--bdc);border-radius:var(--btnr);
+  padding:0 .3em;margin:.1em 0;text-align:inherit;width:fit-content;cursor:pointer;position:relative;
+  transition:all calc(.3s * var(--spd)) cubic-bezier(.28,.11,.32,1);
+}
+/* default for all buttons: hovered, pressed or selected = letters get a fat contour, no color behind them */
+:root{--btnstroke:1.5px}
+.btn:hover,.btn.active,.btn:active,.cats .btn.sel{color:var(--txthover);text-decoration:none}   /* hover, selected and pressed look the same: 80 % instead of 20 % */
+#gallery:active{background:var(--pressed)}   /* gallery button: grey while pressed */
+.f-hcolor .btn:hover,.f-hcolor .btn.active,.f-hcolor .btn:active,.f-hcolor .cats .btn.sel{background:var(--hov)}
+:root{--btnstroke-hover:0px}
+.f-bflip .btn{rotate:180deg}
+.f-orn .btn:hover::before,.f-orn .btn.active::before,.f-orn .btn:active::before,.f-orn .cats .btn.sel::before{content:"✦ "}
+.f-orn .btn:hover::after,.f-orn .btn.active::after,.f-orn .btn:active::after,.f-orn .cats .btn.sel::after{content:" ✦"}
+.f-hfx .btn:hover,.f-hfx .btn.active,.f-hfx .btn:active,.f-hfx .cats .btn.sel{translate:0 -3px;scale:1.06;box-shadow:0 8px 16px rgba(0,0,0,.2)}
+.f-hflip .btn:hover,.f-hflip .btn.active,.f-hflip .btn:active,.f-hflip .cats .btn.sel{rotate:180deg}
+.f-hbig .btn:hover,.f-hbig .btn.active,.f-hbig .btn:active,.f-hbig .cats .btn.sel{scale:4;z-index:30}
+.f-hsmall .btn:hover,.f-hsmall .btn.active,.f-hsmall .btn:active,.f-hsmall .cats .btn.sel{scale:.15}
+.f-hblur .btn:hover,.f-hblur .btn.active,.f-hblur .btn:active,.f-hblur .cats .btn.sel{filter:blur(10px)}
+.f-btnanim .btn{animation:pulse calc(2s * var(--spd)) ease-in-out infinite}
+@keyframes pulse{50%{scale:1.05}}
+.btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* editor */
+/* header: redo top left, gallery top right (almost touching the edge), the sentence in the middle, independent of the grid */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:var(--edge) var(--edge) 0;height:var(--hdr)}
+header .c{opacity:var(--capo);text-align:center;font-size:var(--base);line-height:var(--lead);white-space:nowrap;letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+header .r{text-align:right}
+header .r .btn{margin-left:auto}
+header .btn{display:block;margin:0}
+header{position:fixed;top:0;left:0;right:0;z-index:5}   /* the header always stays in place; pages leave room for it with padding-top:var(--hdr) */
+#redo,#gallery,#savebtn{font-size:var(--base);line-height:var(--lead);letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+.savewrap{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;pointer-events:none;z-index:5}
+.savewrap .btn{pointer-events:auto}
+.stage{position:absolute;inset:var(--st) 0 0 0;z-index:1;padding:0 var(--pad);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;scrollbar-width:none;text-align:center}
+.items{display:flex;flex-direction:column;align-items:center;gap:.1rem;width:min(100%,538px);overflow-wrap:anywhere;margin-block:auto}
+.stage::-webkit-scrollbar{display:none}
+.items::before,.items::after{content:"";flex:none;display:block;height:70px;width:1px}
+.item p{hyphens:auto;-webkit-hyphens:auto}
+.items.cols{display:block;width:min(100%,1125px);height:calc(100vh - var(--st) - var(--sb));column-fill:auto;margin-block:0;text-align:left}
+.items.cols .item{margin-bottom:calc(.1rem * var(--sp))}
+.items.cols .item.txt{break-inside:auto}
+.items.cols::before{height:10px}
+.items.cols::after{display:none}
+.stage.rot .items{rotate:90deg}
+.item{filter:var(--morph);animation:float calc(3s * var(--spd)) ease-in-out infinite alternate}
+.extra{margin-top:1.2rem}
+@keyframes float{to{translate:0 var(--mv)}}
+.item svg{width:var(--imgw);max-width:none;height:auto;display:block;transition:width calc(.3s * var(--spd))}
+.free{z-index:2;white-space:nowrap;margin:0!important}
+.panel .free{z-index:4}
+.item.txt.free{white-space:normal;width:min(538px,90vw);max-height:calc(100vh - 20px);overflow:hidden}
+.stage.lt .item.txt{visibility:hidden}
+.stage.align-left{text-align:left;align-items:flex-start}
+.stage.align-left .items{align-items:flex-start}
+.stage.align-right{text-align:right;align-items:flex-end}
+.stage.align-right .items{align-items:flex-end}
+.stage.align-top .items{writing-mode:vertical-rl}
+.stage.align-bottom .items{writing-mode:vertical-rl;transform:rotate(180deg)}
+.stage.align-cut .item{clip-path:inset(0 0 33% 0)}
+.kw{display:inline-block;margin:0;padding:0;hyphens:none;text-decoration:none}
+.stage.scroll{display:block;inset:calc(var(--st) + 3vh) 12vw 8vh;padding:0;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.stage.scroll.v{overflow-y:auto;overflow-x:hidden}
+.stage.scroll.h{overflow-x:auto;overflow-y:hidden}
+.stage.scroll.v .items::after{content:"";display:block;min-height:150vh;flex:none}
+.stage.scroll.h .items{flex-direction:row;flex-wrap:nowrap;width:max-content;padding-right:100vw}
+.stage.scroll.h .item{min-width:40vw}
+.info{position:fixed;left:18px;bottom:18px;z-index:6;font-size:var(--base);line-height:1.35;white-space:pre-line;text-align:left;max-height:60vh;overflow:hidden}
+
+/* function bar: 9 functions, one per grid column, left aligned; the options open directly below their function */
+.panel{position:fixed;top:var(--hh);left:0;right:0;padding:0 var(--pad);z-index:4;
+  font-size:var(--base);line-height:1.1;letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+.cats{display:grid;grid-template-columns:var(--cols);column-gap:var(--colgap);align-items:start}
+.opts{position:absolute;top:100%;left:0;display:flex;flex-direction:column;align-items:flex-start;z-index:2}
+.opts:not(:empty){background:color-mix(in srgb,var(--bgc) 92%,transparent);padding:.2em 0 .4em}
+.cats .btn,.opts .btn,.opts .title{min-height:var(--rowh);height:auto;margin:0 0 0 -.3em;display:flex;align-items:center;justify-content:flex-start;text-align:left;font-size:1em;line-height:var(--lead);
+  white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:calc(100% + .3em)}   /* text that does not fit its column wraps */
+.cats .btn.dim{opacity:1}
+.opts .title{padding:0 .3em;border:1px solid transparent}
+.opts .group{display:flex;flex-direction:column;align-items:flex-start;width:100%;animation:in calc(.35s * var(--spd)) ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.ctl{display:flex;align-items:center;justify-content:flex-start;gap:.6em;height:var(--rowh);padding:0 .3em;margin-left:-.3em}
+.ctl{position:relative;cursor:pointer}
+.ctl:hover,.ctl.active{color:var(--txthover)}
+.ctl input[type=color]{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:none;padding:0;pointer-events:none}   /* invisible: only the colour field it opens is seen */
+/* font weight and line height of the text */
+.item,#letters{font-weight:var(--fwt)}
+.item.txt p{line-height:var(--sp)}
+.item.txt .kw{margin-block:-1px}   /* the 1px border of a keyword must not push the lines apart */
+.slider{width:210px;height:calc(var(--rowh) * 2.4);flex-direction:column;align-items:stretch;justify-content:center;gap:0;cursor:pointer;outline-offset:-2px}
+.slider .lab{display:block;text-align:right;font-size:.8em;line-height:1.1}
+.track{position:relative;height:calc(var(--rowh) * 1.4);width:calc(100% - 12px);margin:0 6px;touch-action:none}
+.track i{position:absolute;top:50%;display:block;background:currentColor;transform:translate(-50%,-50%)}
+.track .ln{left:50%;width:calc(100% + 8px);height:5px}
+.track .tk{width:7px;height:calc(var(--rowh) * 1.1)}
+.track .th{width:11px;height:calc(var(--rowh) * .8)}
+.info{letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+
+/* cursor effects */
+#cursor{position:fixed;left:0;top:0;width:var(--cs);height:var(--cs);pointer-events:none;z-index:99;display:none;transform:translate(-50%,-50%)}
+body.hascursor #cursor{display:block}
+#cursor.dot{background:var(--cc);border-radius:50%}
+#cursor.ring{border:2px solid var(--cc);border-radius:50%}
+#cursor.square{background:var(--cc)}
+#cursor.cross{background:linear-gradient(var(--cc),var(--cc)) center/100% 2px no-repeat,linear-gradient(var(--cc),var(--cc)) center/2px 100% no-repeat}
+.ripple{position:fixed;width:10px;height:10px;border:2px solid var(--cc);border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);animation:rip calc(.6s * var(--spd)) ease-out forwards;z-index:98}
+@keyframes rip{to{width:120px;height:120px;opacity:0}}
+.drop{position:fixed;pointer-events:none;z-index:95;font-size:1.6rem;color:var(--cc);-webkit-text-fill-color:var(--cc);animation:drop 1.8s ease-in forwards}
+@keyframes drop{to{transform:translateY(160px) rotate(40deg);opacity:0}}
+
+/* effects */
+.f-fblink .page{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.f-fvanish .page{animation:vanish 6s linear infinite}
+@keyframes vanish{0%,66%{opacity:1}67%,100%{opacity:0}}
+.f-fblink.f-fvanish .page{animation:blink 1s steps(1) infinite,vanish 6s linear infinite}
+
+/* overlays */
+#wait{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;text-align:center;font-size:2rem;
+  background:color-mix(in srgb,var(--bgc) 94%,transparent)}
+#blackout{position:fixed;inset:0;background:#000;z-index:200}
+
+@media (max-width:760px){.stage{padding:0 8vw}}
+@media (prefers-reduced-motion:reduce){.item,body.f-bganim,.f-btnanim .btn,#editor.intro,.ask .btn}
+
+/* text effects (center text only) */
+.f-fglass .item.txt{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(120,160,255,.18));backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:.25em 1em;box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+.f-f3d .item.txt{transform:perspective(700px) rotateX(18deg) rotateY(-12deg)}
+.f-f3d .item.txt p{text-shadow:1px 1px 0 #9a9a9a,2px 2px 0 #8a8a8a,3px 3px 0 #7a7a7a,4px 4px 0 #6a6a6a,5px 5px 0 #5a5a5a,6px 6px 0 #4a4a4a,10px 14px 18px rgba(0,0,0,.4)}
+.f-fillus .item.txt p{text-shadow:-2px -1px 0 rgba(60,120,255,.6),3px 2px 0 rgba(255,70,70,.6)}
+.f-fmark .item.txt p{display:inline;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(color-mix(in srgb,var(--hov) 85%,transparent),color-mix(in srgb,var(--hov) 85%,transparent)) 0 75%/0% 85% no-repeat;animation:mark 1.4s ease forwards}
+@keyframes mark{to{background-size:100% 85%}}
+
+/* vertical continuous slider: bottom = minimum (one word), top = maximum (all words) */
+.big{position:fixed;left:0;top:calc(var(--st) + 6px);bottom:calc(var(--sb) + 14px);z-index:7;touch-action:none;outline:none;display:flex;flex-direction:column;align-items:flex-start}   /* left is set by script.js: directly next to the open options */
+.big .blab{white-space:nowrap;margin-bottom:.4rem;font-size:var(--base);line-height:1.1;letter-spacing:0;
+  -webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+.btrack{position:relative;flex:1;width:56px;min-height:60px;margin:6px 0;cursor:pointer}
+.btrack i{position:absolute;display:block;background:currentColor;transform:translate(-50%,-50%)}
+.btrack .ln{left:50%;top:50%;width:4px;height:calc(100% + 4px)}
+.btrack .tk{left:50%;width:44px;height:4px}
+.btrack .tk.l{top:100%}
+.btrack .tk.r{top:0}
+.btrack .th{left:50%;top:100%;width:56px;height:9px}
+
+/* fish: stretched letters that swim away from the mouse */
+.fw{display:inline-block;white-space:nowrap}
+.f-ffish .fl{display:inline-block;transform:scaleY(1.8);transform-origin:50% 65%;will-change:transform}
+.f-ffish .item.txt p{line-height:calc(1.35 * var(--sp) + .55)}
+
+body.f-caps{text-transform:uppercase}
+.f-hinv .btn:hover,.f-hinv .btn.active,.f-hinv .btn:active,.f-hinv .cats .btn.sel{background:var(--fc);color:var(--bgc);-webkit-text-fill-color:var(--bgc);-webkit-text-stroke:0}
+
+/* coordinate marks left behind every 3 seconds (mouse > coordinates) */
+.mark{position:fixed;z-index:95;pointer-events:none;display:none;color:var(--cc);font-size:.8rem;line-height:1;letter-spacing:0;white-space:nowrap}
+.f-mletters .mark{display:block}
+.mark i{position:absolute;display:block;background:currentColor;transform:translate(-50%,-50%)}
+.mark .h{left:0;top:0;width:22px;height:1.5px}
+.mark .v{left:0;top:0;width:1.5px;height:22px}
+.mark .d{left:0;top:0;width:7px;height:7px;border-radius:50%}
+.mark span{position:absolute;left:12px;top:8px;-webkit-text-fill-color:currentColor;-webkit-text-stroke:0}
+
+.f-hinv #redo:hover,.f-hinv #gallery:hover,.f-hinv #savebtn:hover,.f-hinv #redo:active,.f-hinv #gallery:active,.f-hinv #savebtn:active{-webkit-text-stroke:0;-webkit-text-fill-color:var(--bgc)}
+
+/* hover > magnifier: the pointer is a 90 px fisheye lens */
+body.f-hmag,body.f-hmag *{cursor:none!important}
+body.f-hmag #cursor{display:none!important}
+#lens{position:fixed;left:0;top:0;width:90px;height:90px;z-index:100;pointer-events:none;will-change:transform}
+#lens canvas{display:block;width:100%;height:100%;border-radius:50%;border:3px solid #222;box-sizing:border-box;box-shadow:0 4px 14px rgba(0,0,0,.3);background:transparent}
+#lens::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:36px;margin-left:-4.5px;border-radius:5px;background:#222;transform-origin:50% 0;transform:rotate(-45deg) translateY(44px)}
+
+/* onboarding as an exploded view (explode.js): the layers lie flat above each other like the floors of a tower, 1 px black lines point at what can change */
+#xv{position:fixed;inset:0;z-index:120;background:#fff;color:#000;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  opacity:0;transition:opacity 1.2s ease;font-size:var(--base);line-height:1.25;letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none}
+#xv.on{opacity:1}
+#xv.out{opacity:0;pointer-events:none}
+#xv:active{cursor:grabbing}
+#xv-hint{position:absolute;top:var(--edge);left:0;right:0;text-align:center;color:rgba(0,0,0,.8);pointer-events:none}
+#xv-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.xv-edge{fill:none;stroke:rgba(0,0,0,.22);stroke-width:1;vector-effect:non-scaling-stroke}
+.xv-pt{fill:none;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;opacity:0;transition:opacity 1.2s ease}   /* the pointer line: 1 px, black, horizontal */
+#xv.go .xv-pt,#xv.go .xv-lab{opacity:1}
+#xv-labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.xv-lab,#xv-list{position:absolute;left:0;top:0;white-space:pre;color:rgba(0,0,0,.2);opacity:0;transition:opacity 1.2s ease,color .8s ease;will-change:transform}   /* always faces the viewer */
+.xv-lab.on{color:rgba(0,0,0,.8)}
+#xv-list{opacity:0}
+#xv.go #xv-list.on{opacity:1}
+#xv.enter #xv-list.on{opacity:0}
+#xv-note{position:fixed;left:0;right:0;bottom:56px;text-align:center;color:rgba(0,0,0,.8);pointer-events:none}
+.xv-plate{transition:opacity 1.2s ease}
+.xv-plate.dim{opacity:0}
+.xv-plate>rect:first-child{pointer-events:all}                      /* a layer can be clicked */
+#xv.enter .xv-pt,#xv.enter .xv-lab{opacity:0}
+#xv.fade{opacity:0;pointer-events:none;transition:opacity 1.3s ease}
+#xv.gone{display:none}
+#xv.now{transition:none}
+/* own buttons (not .btn): the effects of the editor (escape, flip, turn off function ...) must never lock the tour */
+.xvb{font:inherit;color:var(--txt);background:none;border:0;padding:0 .3em;margin:0;cursor:pointer;letter-spacing:0;-webkit-text-stroke:0;-webkit-text-fill-color:currentColor;text-shadow:none;font-size:var(--base);line-height:var(--lead)}
+.xvb:hover{color:var(--txthover)}
+#xv-end{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:2}
+#xv-back{position:fixed;left:var(--edge);top:calc(var(--edge) + var(--base) * 1.7);z-index:130;margin-left:.3em}
+/* the website zooms away when the tower opens and zooms in again when a layer is entered */
+#editor{transition:transform 2.6s cubic-bezier(.45,0,.2,1),opacity 2s ease}
+body.xv-away #editor{transform:scale(.4);opacity:0;pointer-events:none}
+#xv .xvb{color:rgba(0,0,0,.2)}
+#xv .xvb:hover{color:rgba(0,0,0,.8)}
